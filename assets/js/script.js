@@ -1,3 +1,4 @@
+
 /* ==========================================================================
    To-Do List - Lógica de la aplicación
    ========================================================================== */
@@ -6,7 +7,20 @@
 
 // Las tareas se representan como objetos { id, titulo, completada }
 // y se almacenan en un arreglo en memoria.
+
+// HU-005: cargar las tareas guardadas en el navegador
 let tareas = [];
+
+try {
+  const tareasGuardadas = localStorage.getItem('tareas');
+  tareas = tareasGuardadas ? JSON.parse(tareasGuardadas) : [];
+
+  if (!Array.isArray(tareas)) {
+    tareas = [];
+  }
+} catch (error) {
+  tareas = [];
+}
 
 // Referencias al DOM
 const formTarea = document.getElementById('form-tarea');
@@ -16,6 +30,11 @@ const mensajeVacio = document.getElementById('mensaje-vacio');
 const mensajeError = document.getElementById('mensaje-error');
 
 const MENSAJE_TITULO_VACIO = 'Escribe una tarea antes de agregar';
+
+// HU-005: guardar las tareas en el navegador
+function guardarTareas() {
+  localStorage.setItem('tareas', JSON.stringify(tareas));
+}
 
 /**
  * Muestra un mensaje de error debajo del formulario.
@@ -67,7 +86,21 @@ function crearElementoTarea(tarea) {
   titulo.className = 'tarea__titulo';
   titulo.textContent = tarea.titulo;
 
-  item.append(casilla, titulo);
+  // HU-004: botón para editar una tarea
+  const botonEditar = document.createElement('button');
+  botonEditar.type = 'button';
+  botonEditar.className = 'tarea__editar';
+  botonEditar.textContent = 'Editar';
+  botonEditar.addEventListener('click', () => editarTarea(tarea.id));
+
+  // HU-003: botón para eliminar una tarea
+  const botonEliminar = document.createElement('button');
+  botonEliminar.type = 'button';
+  botonEliminar.className = 'tarea__eliminar';
+  botonEliminar.textContent = 'Eliminar';
+  botonEliminar.addEventListener('click', () => eliminarTarea(tarea.id));
+
+  item.append(casilla, titulo, botonEditar, botonEliminar);
   return item;
 }
 
@@ -91,6 +124,10 @@ function agregarTarea(titulo) {
     titulo: titulo,
     completada: false
   });
+
+  // HU-005: guardar después de agregar
+  guardarTareas();
+
   renderizarTareas();
 
   // Solo la tarea recién agregada lleva la animación de entrada
@@ -104,10 +141,59 @@ function alternarCompletada(id) {
   tareas = tareas.map((tarea) =>
     tarea.id === id ? { ...tarea, completada: !tarea.completada } : tarea
   );
+
+  // HU-005: guardar después de completar
+  guardarTareas();
+
   renderizarTareas();
 
   // Al redibujar se pierde el foco; se devuelve a la casilla para usar el teclado
-  listaTareas.querySelector(`[data-id="${id}"] .tarea__casilla`).focus();
+  const casilla = listaTareas.querySelector(
+    `[data-id="${id}"] .tarea__casilla`
+  );
+
+  if (casilla) casilla.focus();
+}
+
+// HU-003: eliminar una tarea
+function eliminarTarea(id) {
+  if (!confirm('¿Deseas eliminar esta tarea?')) {
+    return;
+  }
+
+  tareas = tareas.filter((tarea) => tarea.id !== id);
+
+  // HU-005: guardar después de eliminar
+  guardarTareas();
+
+  renderizarTareas();
+}
+
+// HU-004: editar una tarea
+function editarTarea(id) {
+  const tarea = tareas.find((t) => t.id === id);
+
+  if (!tarea) return;
+
+  const nuevoTitulo = prompt('Escribe el nuevo título:', tarea.titulo);
+
+  if (nuevoTitulo === null) return;
+
+  const tituloValidado = validarTitulo(nuevoTitulo);
+
+  if (tituloValidado === null) {
+    alert('El título no puede estar vacío.');
+    return;
+  }
+
+  tareas = tareas.map((t) =>
+    t.id === id ? { ...t, titulo: tituloValidado } : t
+  );
+
+  // HU-005: guardar después de editar
+  guardarTareas();
+
+  renderizarTareas();
 }
 
 formTarea.addEventListener('submit', (evento) => {
@@ -131,5 +217,5 @@ formTarea.addEventListener('submit', (evento) => {
 // Al escribir, se oculta el mensaje de error
 inputTarea.addEventListener('input', limpiarError);
 
-// Estado inicial: sin tareas se muestra el mensaje de lista vacía
+// Estado inicial: mostrar las tareas guardadas o la lista vacía
 renderizarTareas();
