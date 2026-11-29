@@ -288,3 +288,77 @@ body {
     padding: 1.5rem 1.25rem;
   }
 }
+
+
+/* ==========================================================================
+   HU-003 y HU-004: Botones para eliminar y editar tareas
+   ========================================================================== */
+
+/* Botón para editar tareas */
+.tarea__editar {
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--color-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.tarea__editar:hover {
+  background: var(--color-primary-dark);
+}
+
+.tarea__editar:active {
+  transform: scale(0.97);
+}
+
+.tarea__editar:focus-visible {
+  outline: 3px solid var(--color-primary-soft);
+  outline-offset: 2px;
+}
+
+/* Botón para eliminar tareas */
+.tarea__eliminar {
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--color-danger);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.tarea__eliminar:hover {
+  background: #dc2626;
+}
+
+.tarea__eliminar:active {
+  transform: scale(0.97);
+}
+
+.tarea__eliminar:focus-visible {
+  outline: 3px solid var(--color-danger-soft);
+  outline-offset: 2px;
+}
+
+/* Adaptación de los botones para dispositivos pequeños */
+@media (max-width: 480px) {
+  .tarea {
+    flex-wrap: wrap;
+  }
+
+  .tarea__editar,
+  .tarea__eliminar {
+    padding: 0.45rem 0.6rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* HU-005: El almacenamiento se gestiona mediante localStorage en JavaScript. */
