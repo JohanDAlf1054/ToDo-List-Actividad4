@@ -14,3 +14,9 @@ desktop.ini
 # Registros y temporales
 *.log
 *.tmp
+
+# Dependencias de Node.js
+node_modules/
+
+# Reportes de cobertura de pruebas
+coverage/
