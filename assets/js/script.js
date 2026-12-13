@@ -219,3 +219,18 @@ inputTarea.addEventListener('input', limpiarError);
 
 // Estado inicial: mostrar las tareas guardadas o la lista vacía
 renderizarTareas();
+
+// Exportación para las pruebas automatizadas (Node/Jest).
+// En el navegador `module` no existe, por lo que este bloque no tiene efecto.
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    validarTitulo,
+    guardarTareas,
+    renderizarTareas,
+    agregarTarea,
+    alternarCompletada,
+    eliminarTarea,
+    editarTarea,
+    obtenerTareas: () => tareas
+  };
+}
